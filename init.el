@@ -1,89 +1,52 @@
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-; Path settings ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Define "user-emacs-directory" when Emacs version is older than 23.
-(when (< emacs-major-version 23)
-  (defvar user-emacs-directory "~/.emacs.d/"))
-;;--------------------------------------------------------------------------------------
-;; Set system path for Mac OSX.
-(when (eq system-type 'darwin)
-  (progn
-	(setq exec-path (cons "/usr/local/bin" exec-path))
-	(setenv "PATH"
-			(concat
-			 '"/usr/texbin" ":"
-			 "/usr/local/bin" ":"
-			 (getenv "PATH")))))
-;;--------------------------------------------------------------------------------------
-;; Define add-to-load-path function
-(defun add-to-load-path (&rest paths)
-  (let (path)
-	(dolist (path paths paths)
-	  (let ((default-directory
-			  (expand-file-name (concat user-emacs-directory path))))
-		(add-to-list 'load-path default-directory)
-		(if (fboundp 'normal-top-level-add-subdirs-to-load-path)
-		    (normal-top-level-add-subdirs-to-load-path))))))
-;;--------------------------------------------------------------------------------------
-;; Add load-paths
-(add-to-load-path "elisp" "conf")
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-; Load confs ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; System setting (language, charcode,...)
-(load "00-system")
-;;--------------------------------------------------------------------------------------
-;; Auto-install setting
-(load "01-auto-install")
-;;--------------------------------------------------------------------------------------
-;; Package setting
-(load "02-package.el")
-;;--------------------------------------------------------------------------------------
-;; Frame setting
-(load "03-frame")
-;;--------------------------------------------------------------------------------------
-;; Key-bind setting
-(load "04-key")
-;;--------------------------------------------------------------------------------------
-;; Color setting
-(load "05-color")
-;;--------------------------------------------------------------------------------------
-;; Font setting
-(load "06-font")
-;;--------------------------------------------------------------------------------------
-;; Anything setting
-(load "10-anything")
-;;--------------------------------------------------------------------------------------
-;; Auto-save-buffers setting
-(load "11-auto-save-buffers")
-;;--------------------------------------------------------------------------------------
-;; Flymake setting
-(load "12-flymake")
-;;--------------------------------------------------------------------------------------
-;; C-mode setting
-(load "13-c-mode")
-;;--------------------------------------------------------------------------------------
-;; YaTeX setting
-(load "14-yatex")
-;;--------------------------------------------------------------------------------------
-;; Auto-complete setting
-;; (load "15-auto-complete")
-;;--------------------------------------------------------------------------------------
-;; Color-moccur setting
-(load "16-color-moccur")
-;;--------------------------------------------------------------------------------------
-;; Gtags setting
-(load "17-gtags")
-;;--------------------------------------------------------------------------------------
-;; Ctags setting
-(load "18-ctags")
-;;--------------------------------------------------------------------------------------
-;; Mozc setting
-(load "19-mozc")
-;;--------------------------------------------------------------------------------------
-;; Ruby setting
-(load "20-ruby")
-;;--------------------------------------------------------------------------------------
-;; Machine-specific setting
-(load "99-machine")
-;;--------------------------------------------------------------------------------------
+;;; init.el --- Emacs 設定エントリポイント -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; 対象: Emacs 29.1 以降（use-package 同梱版）。Emacs 30 で動作確認。
+;; 構成:
+;;   early-init.el        GC 調整・UI 要素の事前無効化
+;;   init.el              パッケージ管理の初期化と各モジュールの読み込み
+;;   lisp/init-*.el       機能別設定
+;;   local.el             マシン固有設定（任意・git 管理外、local.el.example 参照）
+;;   custom.el            M-x customize の保存先（git 管理外）
+
+;;; Code:
+
+(when (version< emacs-version "29.1")
+  (error "この設定は Emacs 29.1 以降が必要（現在 %s）" emacs-version))
+
+;;; パッケージ管理 ---------------------------------------------------------
+
+(require 'package)
+(setq package-archives
+      '(("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa"  . "https://melpa.org/packages/"))
+      package-archive-priorities
+      '(("gnu" . 30) ("nongnu" . 20) ("melpa" . 10)))
+(package-initialize)
+
+(require 'use-package)
+(setq use-package-always-ensure nil     ; 外部パッケージは個別に :ensure t
+      use-package-expand-minimally t)
+;; 未導入パッケージは :ensure t により初回起動時に自動インストールされる
+
+;;; 設定ファイル -----------------------------------------------------------
+
+(setq custom-file (locate-user-emacs-file "custom.el"))
+(load custom-file 'noerror 'nomessage)
+
+(add-to-list 'load-path (locate-user-emacs-file "lisp"))
+
+(require 'init-core)        ; 言語・文字コード・基本動作
+(require 'init-ui)          ; フレーム・テーマ・フォント・モードライン
+(require 'init-keys)        ; グローバルキーバインド
+(require 'init-completion)  ; ミニバッファ補完・検索（旧 anything / color-moccur）
+(require 'init-ime)         ; 日本語入力（旧 ibus-mozc）
+(require 'init-prog)        ; flymake / eglot / タグ / C・C++
+(require 'init-tex)         ; YaTeX
+(require 'init-ruby)        ; Ruby
+
+;; マシン固有設定（旧 99-machine.el）
+(load (locate-user-emacs-file "local.el") 'noerror 'nomessage)
+
+;;; init.el ends here

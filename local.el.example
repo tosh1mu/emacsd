@@ -1,0 +1,37 @@
+;;; local.el --- マシン固有設定 -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; local.el.example を ~/.emacs.d/local.el にコピーして編集する（git 管理外）。
+;; 旧 conf/99-machine.el のホスト名別フレーム配置をここに移した。
+
+;;; Code:
+
+;; Emacs 30 以降、flymake（gcc/g++ による構文チェック等）は信頼済みディレクトリ
+;; 配下のファイルでのみ動作する（Emacs 31 では全バックエンドが対象）。
+;; 自分のソースを置くディレクトリを列挙する（末尾 "/" 必須）。
+;; (setq trusted-content '("~/src/" "~/work/"))
+
+(defun my/fit-frame-to-display (width-gain height-gain left top)
+  "フレームを画面サイズの WIDTH-GAIN × HEIGHT-GAIN 倍にし、(LEFT, TOP) に置く."
+  (let ((frame (selected-frame)))
+    (set-frame-size frame
+                    (floor (* (display-pixel-width) width-gain))
+                    (floor (* (display-pixel-height) height-gain))
+                    t)
+    (set-frame-position frame left top)))
+
+(when (display-graphic-p)
+  (pcase (system-name)
+    ((or "STRATOS.local" "Tak-PC")
+     (set-frame-size (selected-frame) 100 50)
+     (set-frame-position (selected-frame) 20 40))
+    ("TAKA"
+     (if (>= (display-pixel-width) 2000)
+         (my/fit-frame-to-display 0.3 0.8 2000 50)
+       (my/fit-frame-to-display 0.5 0.8 50 50)))
+    ("TASP"
+     (if (>= (display-pixel-width) 2000)
+         (my/fit-frame-to-display 0.3 0.6 50 50)
+       (my/fit-frame-to-display 0.5 0.8 50 50)))))
+
+;;; local.el ends here

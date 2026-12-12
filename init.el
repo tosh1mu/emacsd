@@ -45,6 +45,7 @@
 (require 'init-prog)        ; flymake / eglot / タグ / C・C++
 (require 'init-tex)         ; YaTeX
 (require 'init-ruby)        ; Ruby
+(require 'init-claude)      ; Claude Code（claude-code-ide.el）
 
 ;; マシン固有設定（旧 99-machine.el）
 (load (locate-user-emacs-file "local.el") 'noerror 'nomessage)

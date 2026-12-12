@@ -25,6 +25,7 @@ cp ~/.emacs.d/local.el.example ~/.emacs.d/local.el   # 任意: マシン固有�
 | `lisp/init-prog.el` | flymake、eglot、C/C++、タグ（ggtags / ctags） |
 | `lisp/init-tex.el` | YaTeX |
 | `lisp/init-ruby.el` | ruby-mode、inf-ruby、ruby-electric |
+| `lisp/init-claude.el` | Claude Code 連携（claude-code-ide.el、端末は eat） |
 | `local.el` | マシン固有設定（git 管理外、`local.el.example` 参照） |
 | `custom.el` | M-x customize の保存先（git 管理外） |
 
@@ -37,6 +38,7 @@ cp ~/.emacs.d/local.el.example ~/.emacs.d/local.el   # 任意: マシン固有�
 - `ctags`（Universal Ctags）: `<f5>` で TAGS 生成
 - `cmigemo`: isearch のローマ字検索
 - `mozc_emacs_helper`（Linux）: Mozc 入力
+- `claude`（Claude Code CLI）: claude-code-ide.el を GitHub から自動導入し有効化
 - `aspell` / `hunspell`: プログラム中コメントのスペルチェック
 
 ## 主なキーバインド
@@ -54,3 +56,4 @@ cp ~/.emacs.d/local.el.example ~/.emacs.d/local.el   # 任意: マシン固有�
 | `C-c l` | 折り返し切替 |
 | `<f5>` | ctags -e -R で TAGS 更新 |
 | `C-<f7>` | Mozc 単語登録 |
+| `C-c C-'` / `C-c '` | Claude Code メニュー（起動・プロンプト送信・再開等） |
